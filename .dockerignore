@@ -1,0 +1,9 @@
+__pycache__/
+**/__pycache__/
+*.pyc
+*.rar
+.git/
+data/processed/*
+data/uploads/*
+data/sample_audio/temp_voices/
+start_public_server.bat

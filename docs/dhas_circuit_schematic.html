@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DHAS Wiring Schematic v6</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  body{margin:0;background:#080c12;padding:16px}
+  .wrap{overflow-x:auto;border:1px solid #1a2536;border-radius:10px}
+  svg{display:block;background:#080c12}
+</style>
+</head>
+<body>
+<div class="wrap">
+<svg width="1460" height="985" viewBox="0 0 1460 985" xmlns="http://www.w3.org/2000/svg">
+<style>
+  .w{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .sck{stroke:#46b87a}.ws{stroke:#38b6d8}.sdr{stroke:#d8b24a}.sdl{stroke:#c060c0}
+  .dout{stroke:#e4903a}.hap{stroke:#ff6b5a}.pwr{stroke:#e44040}.gnd{stroke:#8aa08a}
+  .usb{stroke:#4e8fd6}.cmp{stroke:#c0ccd8}
+  .box{fill:#0f1622;stroke:#5a7088;stroke-width:1.5}
+  text{font-family:'JetBrains Mono',monospace;fill:#c8d6e4}
+  .t{font-size:9.5px}.s{font-size:7.8px;fill:#8ea2b8}.b{font-weight:700}
+  .m{text-anchor:middle}.e{text-anchor:end}
+  .cg{fill:#46b87a}.cc{fill:#38b6d8}.cy{fill:#d8b24a}.cp{fill:#c060c0}.co{fill:#e4903a}
+  .cr{fill:#e44040}.ch{fill:#ff6b5a}.cb{fill:#4e8fd6}.cgn{fill:#8aa08a}
+</style>
+
+<!-- TITLE -->
+<text x="20" y="30" class="b" style="font-size:13px">DHAS — WIRING SCHEMATIC v6 (verified)</text>
+<text x="20" y="46" class="s">ESP32-S3 · 4× INMP441 · 2× MAX98357A · ERM haptic · USB-C + Wi-Fi/BLE</text>
+
+<!-- ============ EAR CUP GROUPS ============ -->
+<rect x="15" y="140" width="320" height="300" rx="8" fill="none" stroke="#46b87a" stroke-dasharray="6,4" opacity=".6"/>
+<text x="25" y="153" class="t b cg">RIGHT EAR CUP</text>
+<rect x="15" y="450" width="320" height="300" rx="8" fill="none" stroke="#c060c0" stroke-dasharray="6,4" opacity=".6"/>
+<text x="25" y="463" class="t b cp">LEFT EAR CUP</text>
+
+<!-- ============ MIC U1 RIGHT-FRONT (y0=160) ============ -->
+<rect x="120" y="160" width="200" height="120" rx="5" class="box"/>
+<text x="220" y="180" class="t b m">U1 · INMP441</text>
+<text x="220" y="194" class="s m">RIGHT · FRONT</text>
+<text x="312" y="199" class="s e">SCK</text><text x="312" y="224" class="s e">WS</text><text x="312" y="249" class="s e">SD</text>
+<text x="126" y="194" class="s">VDD</text><text x="126" y="234" class="s">GND</text><text x="126" y="264" class="s">L/R</text>
+<text x="220" y="274" class="s m">L/R→GND = left slot</text>
+<path class="w sck" d="M320 195 H360"/><path class="w ws" d="M320 220 H380"/><path class="w sdr" d="M320 245 H420"/>
+<path class="w pwr" d="M120 190 H70 V180 M63 180 H77"/><text x="70" y="175" class="t m cr">3V3</text>
+<path class="w cmp" d="M92 190 V206 M84 206 H100 M84 213 H100 M92 213 V230"/><text x="42" y="214" class="s m">100nF</text>
+<path class="w gnd" d="M120 230 H70 V238 M61 238 H79 M64 242 H76 M67 246 H73"/>
+<path class="w gnd" d="M120 260 H100 V266 M91 266 H109 M94 270 H106 M97 274 H103"/>
+<circle cx="92" cy="190" r="3" class="cr"/><circle cx="92" cy="230" r="3" class="cgn"/>
+
+<!-- ============ MIC U2 RIGHT-REAR (y0=310) ============ -->
+<rect x="120" y="310" width="200" height="120" rx="5" class="box"/>
+<text x="220" y="330" class="t b m">U2 · INMP441</text>
+<text x="220" y="344" class="s m">RIGHT · REAR</text>
+<text x="312" y="349" class="s e">SCK</text><text x="312" y="374" class="s e">WS</text><text x="312" y="399" class="s e">SD</text>
+<text x="126" y="344" class="s">VDD</text><text x="126" y="384" class="s">GND</text><text x="126" y="414" class="s">L/R</text>
+<text x="220" y="424" class="s m">L/R→3V3 = right slot</text>
+<path class="w sck" d="M320 345 H360"/><path class="w ws" d="M320 370 H380"/><path class="w sdr" d="M320 395 H420"/>
+<path class="w pwr" d="M120 340 H70 V330 M63 330 H77"/><text x="70" y="325" class="t m cr">3V3</text>
+<path class="w cmp" d="M92 340 V356 M84 356 H100 M84 363 H100 M92 363 V380"/><text x="42" y="364" class="s m">100nF</text>
+<path class="w gnd" d="M120 380 H70 V388 M61 388 H79 M64 392 H76 M67 396 H73"/>
+<path class="w pwr" d="M120 410 H100 V402 M93 402 H107"/><text x="100" y="397" class="s m cr">3V3</text>
+<circle cx="92" cy="340" r="3" class="cr"/><circle cx="92" cy="380" r="3" class="cgn"/>
+
+<!-- ============ MIC U3 LEFT-FRONT (y0=460) ============ -->
+<rect x="120" y="460" width="200" height="120" rx="5" class="box"/>
+<text x="220" y="480" class="t b m">U3 · INMP441</text>
+<text x="220" y="494" class="s m">LEFT · FRONT</text>
+<text x="312" y="499" class="s e">SCK</text><text x="312" y="524" class="s e">WS</text><text x="312" y="549" class="s e">SD</text>
+<text x="126" y="494" class="s">VDD</text><text x="126" y="534" class="s">GND</text><text x="126" y="564" class="s">L/R</text>
+<text x="220" y="574" class="s m">L/R→GND = left slot</text>
+<path class="w sck" d="M320 495 H360"/><path class="w ws" d="M320 520 H380"/><path class="w sdl" d="M320 545 H440"/>
+<path class="w pwr" d="M120 490 H70 V480 M63 480 H77"/><text x="70" y="475" class="t m cr">3V3</text>
+<path class="w cmp" d="M92 490 V506 M84 506 H100 M84 513 H100 M92 513 V530"/><text x="42" y="514" class="s m">100nF</text>
+<path class="w gnd" d="M120 530 H70 V538 M61 538 H79 M64 542 H76 M67 546 H73"/>
+<path class="w gnd" d="M120 560 H100 V566 M91 566 H109 M94 570 H106 M97 574 H103"/>
+<circle cx="92" cy="490" r="3" class="cr"/><circle cx="92" cy="530" r="3" class="cgn"/>
+
+<!-- ============ MIC U4 LEFT-REAR (y0=610) ============ -->
+<rect x="120" y="610" width="200" height="120" rx="5" class="box"/>
+<text x="220" y="630" class="t b m">U4 · INMP441</text>
+<text x="220" y="644" class="s m">LEFT · REAR</text>
+<text x="312" y="649" class="s e">SCK</text><text x="312" y="674" class="s e">WS</text><text x="312" y="699" class="s e">SD</text>
+<text x="126" y="644" class="s">VDD</text><text x="126" y="684" class="s">GND</text><text x="126" y="714" class="s">L/R</text>
+<text x="220" y="724" class="s m">L/R→3V3 = right slot</text>
+<path class="w sck" d="M320 645 H360"/><path class="w ws" d="M320 670 H380"/><path class="w sdl" d="M320 695 H440"/>
+<path class="w pwr" d="M120 640 H70 V630 M63 630 H77"/><text x="70" y="625" class="t m cr">3V3</text>
+<path class="w cmp" d="M92 640 V656 M84 656 H100 M84 663 H100 M92 663 V680"/><text x="42" y="664" class="s m">100nF</text>
+<path class="w gnd" d="M120 680 H70 V688 M61 688 H79 M64 692 H76 M67 696 H73"/>
+<path class="w pwr" d="M120 710 H100 V702 M93 702 H107"/><text x="100" y="697" class="s m cr">3V3</text>
+<circle cx="92" cy="640" r="3" class="cr"/><circle cx="92" cy="680" r="3" class="cgn"/>
+
+<!-- ============ MIC BUSES ============ -->
+<!-- SCK: all 4 mics -> over the top -> both amps -->
+<path class="w sck" d="M360 645 V60 H1000 V395"/>
+<circle cx="360" cy="195" r="3.5" class="cg"/><circle cx="360" cy="345" r="3.5" class="cg"/><circle cx="360" cy="495" r="3.5" class="cg"/>
+<!-- WS -->
+<path class="w ws" d="M380 670 V80 H1020 V420"/>
+<circle cx="380" cy="220" r="3.5" class="cc"/><circle cx="380" cy="370" r="3.5" class="cc"/><circle cx="380" cy="520" r="3.5" class="cc"/>
+<text x="770" y="54" class="t cg">SCK / BCLK — shared: 4 mics + 2 amps</text>
+<text x="770" y="96" class="t cc">WS / LRCLK — shared: 4 mics + 2 amps</text>
+
+<!-- SD_R: right mics -> GPIO16, 100k pull-down -->
+<path class="w sdr" d="M420 245 V405 l-6 4 l12 4 l-12 4 l12 4 l-12 4 l12 4 l-6 4"/>
+<path class="w gnd" d="M420 433 V439 M411 439 H429 M414 443 H426 M417 447 H423"/>
+<text x="430" y="423" class="s">100k</text>
+<path class="w sdr" d="M420 260 H520"/>
+<circle cx="420" cy="260" r="3.5" class="cy"/><circle cx="420" cy="395" r="3.5" class="cy"/>
+<text x="470" y="255" class="t m cy">SD_R</text>
+
+<!-- SD_L: left mics -> GPIO17, 100k pull-down -->
+<path class="w sdl" d="M440 300 V705 l-6 4 l12 4 l-12 4 l12 4 l-12 4 l12 4 l-6 4"/>
+<path class="w gnd" d="M440 733 V739 M431 739 H449 M434 743 H446 M437 747 H443"/>
+<text x="450" y="723" class="s">100k</text>
+<path class="w sdl" d="M440 300 H520"/>
+<circle cx="440" cy="545" r="3.5" class="cp"/>
+<text x="480" y="295" class="t m cp">SD_L</text>
+
+<!-- ============ ESP32-S3 ============ -->
+<rect x="520" y="140" width="300" height="500" rx="10" fill="#091322" stroke="#4e8fd6" stroke-width="2.5"/>
+<text x="670" y="215" class="b m cb" style="font-size:16px">ESP32-S3</text>
+<text x="670" y="232" class="s m">YD-ESP32-S3 · N8R8 / N16R8</text>
+
+<!-- top pins -->
+<path class="w sck" d="M560 140 V60"/><path class="w sck" d="M600 140 V60"/>
+<path class="w ws" d="M680 140 V80"/><path class="w ws" d="M720 140 V80"/>
+<circle cx="560" cy="60" r="3.5" class="cg"/><circle cx="600" cy="60" r="3.5" class="cg"/>
+<circle cx="680" cy="80" r="3.5" class="cc"/><circle cx="720" cy="80" r="3.5" class="cc"/>
+<text x="560" y="153" class="s m">GPIO14</text><text x="560" y="163" class="s m">SCK out</text>
+<text x="600" y="153" class="s m">GPIO9</text><text x="600" y="163" class="s m">SCK in</text>
+<text x="680" y="153" class="s m">GPIO15</text><text x="680" y="163" class="s m">WS out</text>
+<text x="720" y="153" class="s m">GPIO10</text><text x="720" y="163" class="s m">WS in</text>
+
+<!-- left pins -->
+<text x="528" y="264" class="s">GPIO16 SD_R in</text>
+<text x="528" y="304" class="s">GPIO17 SD_L in</text>
+
+<!-- inside notes -->
+<text x="545" y="340" class="t b">I2S0 = MASTER, full-duplex</text>
+<text x="545" y="355" class="s">RX ← right mics (GPIO16)</text>
+<text x="545" y="368" class="s">TX → both amps (GPIO18)</text>
+<text x="545" y="381" class="s">outputs SCK/WS for everything</text>
+<text x="545" y="402" class="t b">I2S1 = SLAVE, RX only</text>
+<text x="545" y="417" class="s">RX ← left mics (GPIO17)</text>
+<text x="545" y="430" class="s">clock IN on GPIO9 / GPIO10</text>
+<text x="545" y="443" class="s">(same SCK/WS wires as above)</text>
+<text x="545" y="466" class="s">Start I2S1 before I2S0 so all</text>
+<text x="545" y="479" class="s">4 mics stay sample-aligned</text>
+
+<!-- right pins labels -->
+<text x="812" y="284" class="s e">GPIO18 DOUT</text>
+<text x="812" y="474" class="s e">GPIO7 HAPTIC</text>
+<text x="812" y="524" class="s e">5V (VBUS)</text>
+<text x="812" y="564" class="s e">3V3 OUT</text>
+<text x="812" y="604" class="s e">GND</text>
+
+<!-- antenna (built in) -->
+<rect x="670" y="560" width="90" height="60" rx="4" fill="#0d2214" stroke="#46b87a"/>
+<path d="M680 610 V575 H690 V605 H700 V575 H710 V605 H720 V575 H730 V605 H740 V575 H750 V610" fill="none" stroke="#d8b24a" stroke-width="1.5"/>
+<text x="715" y="632" class="s m cg">PCB antenna · Wi-Fi/BLE</text>
+
+<!-- USB port -->
+<rect x="580" y="628" width="40" height="14" rx="3" fill="#4e8fd6"/>
+<text x="600" y="622" class="s m cb">USB</text>
+
+<!-- ============ POWER OUT OF ESP32 ============ -->
+<path class="w pwr" d="M820 520 H840 M846 518 L872 506 M879 520 H900"/>
+<circle cx="843" cy="520" r="3" fill="none" stroke="#e44040" stroke-width="1.5"/>
+<circle cx="876" cy="520" r="3" fill="none" stroke="#e44040" stroke-width="1.5"/>
+<text x="858" y="500" class="s m">S1 ON/OFF</text>
+<text x="904" y="524" class="t cr">5V_SW</text>
+
+<path class="w pwr" d="M820 560 H850 V550 M843 550 H857"/>
+<text x="850" y="545" class="t m cr">3V3</text><text x="862" y="563" class="s">→ mic VDD</text>
+
+<path class="w gnd" d="M820 600 H850 V608 M841 608 H859 M844 612 H856 M847 616 H853"/>
+
+<!-- ============ AMP BUS ============ -->
+<path class="w dout" d="M820 280 H980 M980 225 V445"/>
+<circle cx="980" cy="280" r="3.5" class="co"/>
+<text x="900" y="275" class="t m co">DOUT</text>
+<path class="w dout" d="M980 225 H1080 M980 445 H1080"/>
+<path class="w sck" d="M1000 175 H1080 M1000 395 H1080"/><circle cx="1000" cy="175" r="3.5" class="cg"/>
+<path class="w ws" d="M1020 200 H1080 M1020 420 H1080"/><circle cx="1020" cy="200" r="3.5" class="cc"/>
+
+<!-- ============ AMP U5 RIGHT ============ -->
+<rect x="1080" y="140" width="150" height="120" rx="5" class="box"/>
+<text x="1088" y="179" class="s">BCLK</text><text x="1088" y="204" class="s">LRC</text><text x="1088" y="229" class="s">DIN</text>
+<text x="1222" y="184" class="s e">OUT+</text><text x="1222" y="224" class="s e">OUT−</text>
+<text x="1210" y="152" class="s m">VDD</text>
+<text x="1155" y="172" class="t b m">U5</text>
+<text x="1155" y="188" class="t b m">MAX98357A</text>
+<text x="1155" y="202" class="s m">RIGHT amp</text>
+<text x="1155" y="238" class="s m">10µF+100nF on VDD</text>
+<text x="1100" y="254" class="s m">GND</text><text x="1150" y="254" class="s m">SD_MODE</text><text x="1200" y="254" class="s m">GAIN</text>
+<path class="w pwr" d="M1210 140 V125 M1203 125 H1217"/><text x="1210" y="119" class="s m cr">5V_SW</text>
+<path class="w gnd" d="M1100 260 V268 M1091 268 H1109 M1094 272 H1106 M1097 276 H1103"/>
+<path class="w pwr" d="M1150 260 V266 l-6 4 l12 4 l-12 4 l12 4 l-12 4 l12 4 l-6 4 V300 M1143 300 H1157"/>
+<text x="1160" y="284" class="s">330k*</text><text x="1150" y="312" class="s m cr">5V_SW</text>
+<path class="w pwr" d="M1200 260 V300 M1193 300 H1207"/><text x="1200" y="312" class="s m cr">5V_SW</text>
+<!-- speaker R -->
+<path class="w cmp" d="M1230 180 H1276 V192 H1290 M1230 220 H1276 V208 H1290"/>
+<rect x="1290" y="185" width="12" height="30" fill="none" stroke="#c0ccd8" stroke-width="1.5"/>
+<polygon points="1302,185 1326,168 1326,232 1302,215" fill="none" stroke="#c0ccd8" stroke-width="1.5"/>
+<text x="1336" y="196" class="s">LS1 28mm 8Ω</text><text x="1336" y="209" class="s">RIGHT ear</text>
+<text x="1240" y="252" class="s">BTL out: never to GND</text>
+
+<!-- ============ AMP U6 LEFT ============ -->
+<rect x="1080" y="360" width="150" height="120" rx="5" class="box"/>
+<text x="1088" y="399" class="s">BCLK</text><text x="1088" y="424" class="s">LRC</text><text x="1088" y="449" class="s">DIN</text>
+<text x="1222" y="404" class="s e">OUT+</text><text x="1222" y="444" class="s e">OUT−</text>
+<text x="1210" y="372" class="s m">VDD</text>
+<text x="1155" y="392" class="t b m">U6</text>
+<text x="1155" y="408" class="t b m">MAX98357A</text>
+<text x="1155" y="422" class="s m">LEFT amp</text>
+<text x="1155" y="458" class="s m">10µF+100nF on VDD</text>
+<text x="1100" y="474" class="s m">GND</text><text x="1150" y="474" class="s m">SD_MODE</text><text x="1200" y="474" class="s m">GAIN</text>
+<path class="w pwr" d="M1210 360 V345 M1203 345 H1217"/><text x="1210" y="339" class="s m cr">5V_SW</text>
+<path class="w gnd" d="M1100 480 V488 M1091 488 H1109 M1094 492 H1106 M1097 496 H1103"/>
+<path class="w pwr" d="M1150 480 V500 M1143 500 H1157"/><text x="1158" y="494" class="s">direct</text><text x="1150" y="512" class="s m cr">5V_SW</text>
+<path class="w pwr" d="M1200 480 V500 M1193 500 H1207"/><text x="1200" y="512" class="s m cr">5V_SW</text>
+<!-- speaker L -->
+<path class="w cmp" d="M1230 400 H1276 V412 H1290 M1230 440 H1276 V428 H1290"/>
+<rect x="1290" y="405" width="12" height="30" fill="none" stroke="#c0ccd8" stroke-width="1.5"/>
+<polygon points="1302,405 1326,388 1326,452 1302,435" fill="none" stroke="#c0ccd8" stroke-width="1.5"/>
+<text x="1336" y="416" class="s">LS2 28mm 8Ω</text><text x="1336" y="429" class="s">LEFT ear</text>
+<text x="1240" y="472" class="s">BTL out: never to GND</text>
+
+<!-- ============ HAPTIC ============ -->
+<path class="w hap" d="M820 470 H960 V700 H975"/>
+<text x="890" y="465" class="s m ch">HAPTIC PWM</text>
+<rect x="945" y="545" width="505" height="250" rx="8" fill="none" stroke="#ff6b5a" stroke-dasharray="6,4" opacity=".6"/>
+<text x="1440" y="563" class="t b e ch">HAPTIC DRIVER</text>
+<!-- R1 -->
+<path class="w hap" d="M975 700 l5 -7 l8 14 l8 -14 l8 14 l8 -14 l8 14 l5 -7 H1070"/>
+<text x="1000" y="686" class="s m">R1 1kΩ</text>
+<!-- Q1 -->
+<circle cx="1082" cy="700" r="22" fill="none" stroke="#c0ccd8" stroke-width="1.5"/>
+<path class="w cmp" d="M1070 688 V712 M1070 694 L1092 682 V639 M1070 706 L1092 718 V750"/>
+<polygon points="1092,718 1081,717 1086,709" fill="#c0ccd8"/>
+<path class="w gnd" d="M1083 750 H1101 M1086 754 H1098 M1089 758 H1095"/>
+<text x="1112" y="698" class="s">Q1 2N2222</text><text x="1112" y="710" class="s">NPN</text><text x="1112" y="722" class="s">E → GND</text>
+<!-- M1 -->
+<circle cx="1092" cy="622" r="17" fill="none" stroke="#c0ccd8" stroke-width="1.5"/>
+<text x="1092" y="626" class="t b m">M</text>
+<path class="w pwr" d="M1092 605 V575 M1085 575 H1099"/><text x="1092" y="568" class="s m cr">5V_SW</text>
+<text x="1068" y="618" class="s e">M1 ERM</text><text x="1068" y="630" class="s e">3V coin</text>
+<!-- D1 flyback -->
+<path class="w cmp" d="M1092 590 H1150 V604 M1140 604 H1160 M1150 628 V645 H1092"/>
+<polygon points="1140,628 1160,628 1150,606" fill="#c0ccd8"/>
+<circle cx="1092" cy="590" r="3" fill="#c0ccd8"/><circle cx="1092" cy="645" r="3" fill="#c0ccd8"/>
+<text x="1166" y="612" class="s">D1 1N4007</text><text x="1166" y="624" class="s">stripe → 5V</text>
+<!-- C1 bulk -->
+<path class="w pwr" d="M1253 575 H1267 M1260 575 V612"/>
+<path class="w cmp" d="M1248 612 H1272 M1248 619 H1272"/>
+<path class="w gnd" d="M1260 619 V660 M1251 660 H1269 M1254 664 H1266 M1257 668 H1263"/>
+<text x="1260" y="568" class="s m cr">5V_SW</text>
+<text x="1278" y="616" class="s">C1 100µF</text><text x="1278" y="628" class="s">bulk</text>
+<!-- how it fires -->
+<text x="1190" y="700" class="t b">How it fires:</text>
+<text x="1190" y="714" class="s">mics → ESP32 → USB → laptop</text>
+<text x="1190" y="727" class="s">DangerAcousticDetector finds siren/horn</text>
+<text x="1190" y="740" class="s">→ HAPTIC:255:400:EMERGENCY_DOUBLE_PULSE</text>
+<text x="1190" y="753" class="s">→ GPIO7 PWM 5kHz → Q1 → M1 buzzes</text>
+<text x="1190" y="766" class="s">Cap duty ≈150/255 (3V motor on 5V)</text>
+
+<!-- ============ LAPTOP LINKS ============ -->
+<path class="w usb" style="stroke-width:3" d="M600 642 V850"/>
+<text x="590" y="760" class="s m cb" transform="rotate(-90 590 760)">USB-C cable · power + data</text>
+
+<path d="M715 642 Q770 740 760 850" fill="none" stroke="#46b87a" stroke-width="1.8" stroke-dasharray="5,4"/>
+<path d="M700 650 Q715 660 730 650 M692 658 Q715 674 738 658" fill="none" stroke="#46b87a" stroke-width="1.3"/>
+<text x="785" y="730" class="t cg">Wi-Fi / BLE link</text>
+<text x="785" y="744" class="s">radio is INSIDE the chip</text>
+<text x="785" y="757" class="s">antenna = PCB trace</text>
+<text x="785" y="770" class="s">→ nothing to wire</text>
+
+<rect x="450" y="850" width="560" height="120" rx="8" fill="#0b1626" stroke="#4e8fd6" stroke-width="1.8"/>
+<text x="470" y="872" class="t b cb">HOST LAPTOP — FastAPI + Python DSP</text>
+<text x="470" y="890" class="s">① USB-C (recommended): shows up as a COM/CDC port — mic audio up + HAPTIC commands down</text>
+<text x="470" y="904" class="s">   Use the board's NATIVE USB port, not the UART one (115200 baud is too slow for audio)</text>
+<text x="470" y="921" class="s">② Wi-Fi (optional, no wires): ESP32 joins Wi-Fi → laptop opens ws://&lt;esp-ip&gt;/ws</text>
+<text x="470" y="936" class="s">③ BLE (optional): too slow for audio — only for control / alerts</text>
+<text x="470" y="955" class="s cg">Wi-Fi + Bluetooth are built into the ESP32-S3: nothing extra to buy or wire</text>
+
+<!-- ============ LEGEND ============ -->
+<rect x="15" y="770" width="420" height="200" rx="8" fill="#0d131c" stroke="#1e2a3a"/>
+<text x="27" y="789" class="t b">HOW TO READ THIS</text>
+<text x="27" y="806" class="s">● dot on a junction = wires joined</text>
+<text x="27" y="820" class="s">lines crossing with NO dot = NOT connected</text>
+<text x="27" y="834" class="s">3V3 / 5V_SW / GND symbols with the same name = same wire</text>
+<text x="27" y="852" class="s"><tspan class="cg">SCK</tspan>  <tspan class="cc">WS</tspan>  <tspan class="cy">SD_R</tspan>  <tspan class="cp">SD_L</tspan>  <tspan class="co">DOUT</tspan>  <tspan class="ch">HAPTIC</tspan>  <tspan class="cb">USB</tspan>  <tspan class="cr">POWER</tspan></text>
+<text x="27" y="870" class="s">Each mic: 100nF cap VDD→GND, right next to the mic</text>
+<text x="27" y="884" class="s">Each SD line: one 100k pull-down to GND</text>
+<text x="27" y="898" class="s">5V_SW = ESP32 5V pin through S1 → amps + motor only</text>
+<text x="27" y="912" class="s">ESP32 itself stays on whenever USB is plugged in</text>
+<text x="27" y="930" class="s">* R-amp SD_MODE: 330k to 5V. If the module already has a</text>
+<text x="27" y="943" class="s">  1M pull-up on SD, use 470k. Should measure ≈1.1 V</text>
+<text x="27" y="958" class="s">Mic sound hole is on the board's underside → face a hole in the cup</text>
+</svg>
+</div>
+</body>
+</html>
