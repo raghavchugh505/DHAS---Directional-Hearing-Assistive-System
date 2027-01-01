@@ -1,108 +1,86 @@
-# DHAS — Directional Hearing Assistive System with Haptic Hazard Alerts
+# DHAS · Directional Hearing Assistive System
 
-An open-architecture, wearable 4-microphone spatial hearing assistive system powered by an **ESP32-S3** controller, real-time **Python/FastAPI DSP & ONNX hazard detection**, an **interactive 360° web workstation**, and **sub-70 ms vibrotactile safety alerts**.
+**Record a conversation, see where speech came from and listen to selected directions.** DHAS pairs a four-microphone ESP32-S3 headset with a Python workstation. The dashboard also marks possible horns, alarms and sirens for optional vibration cues during browser playback.
 
-Built as a B.Tech. Biomedical Engineering Capstone Project at **Thapar Institute of Engineering & Technology (TIET), Patiala** (`Department of Electrical & Instrumentation Engineering`).
+A Biomedical Engineering capstone at Thapar Institute of Engineering & Technology, Patiala. The software demo works without hardware.
 
-![DHAS Web Dashboard](docs/images/dashboard_overview.png)
+![DHAS dashboard showing three estimated directions, a mix control for each and a horn candidate at 3.60 seconds](docs/images/dashboard_overview.png)
 
----
+## Try the ten-second recording
 
-## Key Capabilities
+Open a terminal in a new directory. Use Python 3.12 and a virtual environment.
 
-- **Synchronized 4-Channel MEMS Acquisition (`16 kHz`):** Four **INMP441** digital I2S MEMS microphones arranged across both earcups (`168 mm` ear-to-ear × `52 mm` front–rear) captured sample-aligned via Dual I2S DMA (`I2S1` Slave RX started before `I2S0` Master RX/TX) over Native USB-C CDC (`2 Mbps`).
-- **360° Localization & Multi-Speaker Turn Separation:** Dual-earcup Harmonic VAD + regularized `GCC-PHAT` / `SRP-PHAT` (`2.5°` grid search with parabolic sub-sample interpolation) + circular Gaussian-smoothed peak diarization + Delay-and-Sum spatial beamforming with Zelinski coherence masking.
-- **Transparent Noise Reduction & MFCC Profiling:** `100 Hz` 4th-order Butterworth HPF + spectral subtraction (`0.58`) + `Q=25` siren notch filtering + `18.4 dB` downward pause expansion, preserving speech naturalness alongside `13`-band MFCC timbre plots.
-- **Parallel Vibrotactile Safety Fast-Path (`67.43 ms`):** A dedicated 2-stage hazard detector (spectral/temporal crest & tonal classifier + **Google YAMNet ONNX** 521-class confirmation) triggers an **ERM coin vibration motor** via `GPIO 7` (`2N2222` NPN low-side driver + `1N4007` flyback diode) whenever car horns, sirens, or fire/smoke alarms occur—without interrupting speech playback.
-- **Interactive 5-Tab Web Workstation:** Live `360°` polar radar, speaker Solo/Mix volume sliders, **4-Mic Tap Test & L/R Earcup Inspector**, VAD probability timeline, DOA trajectory scatter plot, MFCC cepstrogram heatmap, and playback-synchronized haptic hazard cues.
-
----
-
-## Hardware Architecture & Wiring
-
-| Component | Qty | Interface / GPIOs | Role |
-| :--- | :---: | :--- | :--- |
-| **ESP32-S3 (`16R8`)** | 1 | Native USB-C OTG (`2 Mbps`) | Dual-core LX7 MCU, Dual I2S DMA acquisition, speaker TX & haptic PWM |
-| **INMP441 MEMS Mics** | 4 | `SCK`: GPIO 14, `WS`: GPIO 15<br>`SD_R`: GPIO 16, `SD_L`: GPIO 17 | `24-bit` digital I2S spatial array (`L/R` slot multiplexed, `100 nF` decoupling, `100 kΩ` pull-downs) |
-| **MAX98357A Class-D Amps** | 2 | `DOUT`: GPIO 18 (+ shared `SCK/WS`) | Stereo I2S DAC + `3.2 W` BTL amplification (`SD_MODE` selects L/R ear) driving `28 mm 8 Ω` speakers |
-| **3 V Coin ERM Motor Driver** | 1 | `GPIO 7` (5 kHz PWM) → `1 kΩ` → `2N2222` | Low-side tactile alert switch with `1N4007` flyback diode & `100 µF` bulk cap on switched `5V_SW` |
-
-<p align="center">
-  <img src="docs/images/hardware_prototype.jpg" alt="DHAS Assembled Hardware Prototype" width="48%" />
-  <img src="docs/images/architecture_pipeline.png" alt="Hardware & DSP Pipeline" width="48%" />
-</p>
-
-Interactive SVG circuit diagram: open [`docs/dhas_circuit_schematic.html`](docs/dhas_circuit_schematic.html) in any browser.
-
----
-
-## Repository Structure
-
-```text
-├── app.py                              # FastAPI server, audio pipeline & REST/WebSocket endpoints
-├── core/
-│   ├── dsp_engine.py                   # Harmonic VAD, GCC-PHAT / SRP-PHAT DOA, Delay-and-Sum + Zelinski
-│   ├── speaker_engine.py               # Circular Gaussian density-peak speaker diarization
-│   ├── speech_denoiser.py              # HPF + notch filter + noisereduce + pause expander
-│   ├── mfcc_analyzer.py                # 13-band MFCC, delta & timbre profiling
-│   └── generate_*.py                   # 4-channel synthetic test scene generators
-├── hardware/
-│   ├── dhas_headset_firmware/          # Production ESP32-S3 Arduino sketch (Dual I2S + 2Mbps USB CDC)
-│   ├── haptic_controller.py            # 2-stage hazard detector & serial controller
-│   ├── yamnet_detector.py              # ONNX Runtime classifier (yamnet.onnx + 521 AudioSet labels)
-│   └── dhas_*_test/                    # Bring-up sketches for mics, speakers, I2S & board diagnostics
-├── static/                             # 5-tab Web Dashboard UI (index.html, app.js, chart.js, shots/)
-├── data/sample_audio/                  # Ready-to-run 4-channel & simulated test audio clips
-├── docs/                               # Full technical guide, wiring schematic & poster visuals
-├── requirements.txt
-└── Dockerfile
-```
-
----
-
-## Quick Start
-
-### 1. Run the Software Dashboard (No Hardware Required for Sample/Upload Testing)
-
-```bash
+```sh
 git clone https://github.com/raghavchugh505/DHAS---Directional-Hearing-Assistive-System.git
 cd DHAS---Directional-Hearing-Assistive-System
-
 python -m venv .venv
-# Windows PowerShell:
-.venv\Scripts\Activate.ps1
-# macOS / Linux:
-# source .venv/bin/activate
+```
 
-pip install -r requirements.txt
+Activate it with `.\.venv\Scripts\Activate.ps1` in Windows PowerShell or `source .venv/bin/activate` on macOS or Linux. Then run
+
+```sh
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** in your browser and click **"Load 4-Speaker Simulated Scene (With Noise)"** or upload any `.wav / .mp3 / .mp4 / .flac` file.
+1. Open [the local dashboard](http://127.0.0.1:8000/) and select **Load 4-Speaker Simulated Scene**. Allow extra time for the first analysis.
+2. Play the input mix. Use **Solo Only** on two different directions, then bring a second track into the mix at 25%.
+3. Jump to the event near **3.6 s**. Compare the input and filtered tracks. The cue refers to the original recording even if filtering reduces the sound.
+4. Inspect the voice activity timeline and direction plot. On a local run of the bundled WAV, four simulated sources produced **three direction groups**. A marker represents a cluster of observations, so several voices may share a marker.
 
-### 2. Flash the ESP32-S3 Hardware (Optional Live Mode)
-1. Open `hardware/dhas_headset_firmware/dhas_headset_firmware.ino` in **Arduino IDE** with the **ESP32-S3** board package installed.
-2. Connect the board via its **Native USB-C** port (`COM/CDC`, not UART-only port) and upload.
-3. Close Arduino Serial Monitor so Python (`app.py`) can auto-detect the COM port at `2,000,000` baud, then use **"Record Live from Headset"** on the dashboard.
+Use one local session at a time. Uploads and processed WAVs remain in `data/uploads` and `data/processed`. The server shares files and session state across clients. Keep it local and use recordings you have permission to process.
 
----
+## How it works
 
-## Verified Measured Results
+| Stage | Implementation |
+| --- | --- |
+| Capture | Four INMP441 microphones share clocks across two earcups. The ESP32-S3 sends four 16 kHz channels over USB. The host analyzes a completed recording. |
+| Locate | For speech-like frames, GCC-PHAT estimates arrival-time differences for six pairs. A 2.5° search grid scores candidate directions against those delays. |
+| Group | A circular histogram groups directions and time intervals. The same person can move between groups. Two people at one angle may merge. |
+| Listen | Delay-and-sum beamforming aligns each track. A coherence mask, noise reduction and turn-based fades reduce competing sounds. Overlapping speech can leak through. |
+| Review | The dashboard shows 13 MFCCs per track to explore timbre. Spectral rules flag possible events. Optional YAMNet predictions annotate the event data without deciding the trigger. |
 
-| Metric | Measured Performance |
-| :--- | :--- |
-| **360° DOA Localization Accuracy** | **`2.92°` MAE** (`100%` within `±10°`) in free-field; **`4.58°` MAE** (`100%` within `±20°`) in typical room |
-| **Turn-Taking Voice Isolation** | **`18.42 dB`** cross-talk isolation (`> 88%` rejection); **`+1.64 dB` SIR** for simultaneous overlap (`90°` offset) |
-| **Noise Reduction (`-5 dB` Heavy Noise)** | **`+5.98 dB` SNR gain** (`15.33 dB` pause attenuation) preserving vocal formants |
-| **Haptic Safety Alert Latency** | **`67.43 ms`** end-to-end (`< 100 ms` ISO 7731 threshold) with **`100%` precision (`0` false triggers)** on hazard test set |
-| **Prototype Component BOM** | **`₹4,500`** raw hardware components (`< ₹10,000` target encased build vs. `₹1.5L–₹3.5L+` commercial aids) |
+**Input matters.** Use four synchronized channels in right-front, right-rear, left-front, left-rear order for array processing. Mono and stereo uploads use a simulated source at 45°. Their displayed direction is synthetic. Uploads must be at least 0.25 s long and at most 25 MiB.
 
----
+## Hardware prototype
 
-## Team & Supervisors
+![Assembled DHAS headset prototype](docs/images/hardware_prototype.jpg)
 
-**Students (B.Tech. BME, 7th Semester — TIET Patiala):**
-- Raghav Chugh (`702483001`) · Daksh Jain (`702303019`) · Aditya N Chowdhury (`702303013`) · Tanishq Gandharv (`702303002`) · Sanya Chauhan (`702303028`)
+The [headset firmware](hardware/dhas_headset_firmware/dhas_headset_firmware.ino) handles capture, playback and digital motor pulses. The [schematic](docs/dhas_circuit_schematic.html) is a design reference. Download it to view the SVG in a browser.
 
-**Faculty Supervisors:**
-- Dr. Deepti Mittal (Associate Professor, DEIE) · Dr. Debasmita Mondal (Assistant Professor, DEIE)
+> **Hardware review needed.** The drawing shows a 3 V motor on a 5 V switched rail. The sketch drives GPIO 7 fully on during pulses, including at startup. It does not implement a PWM duty cap. Keep the motor supply disconnected until the actual wiring, motor rating and drive circuit have been verified.
+
+Serial access is off by default. For a verified setup, set `DHAS_PORT` to the headset port before launching Python. For example, use `$env:DHAS_PORT = "COM5"` in PowerShell, substituting the actual port. Close any serial monitor first. The status message indicates port configuration only.
+
+**Scope:** This is an educational prototype for recorded audio. Browser playback can request pulses at logged timestamps. The included firmware plays streamed audio without processing cue timestamps. There is no continuous hazard monitoring or demonstrated clinical or safety certification. Do not rely on DHAS for emergency alerts.
+
+## Evidence and tests
+
+Run the software checks without a headset from the repository root.
+
+```sh
+python -m unittest discover -s tests -v
+```
+
+The [tests](tests/test_pipeline.py) check steering in both directions, circular clustering, stereo silence, input validation, independent microphone history, the sample and mixer behavior. They substitute the model and headset. They do not measure device response or neural model accuracy.
+
+The [technical reference](docs/DHAS_Complete_Project_and_Dashboard_KnowledgeBase.md) preserves the original capstone figures with their limitations. For example, the ten-case rule baseline reported 100% precision and **60% recall**. Some hazards were missed. The quoted 67.43 ms component sum cannot establish latency from sound onset to vibration. Historical results need remeasurement after DSP changes.
+
+## Explore the implementation
+
+- [Beginner walkthrough and demo exercises](docs/WALKTHROUGH.md)
+- [FastAPI routes and recording pipeline](app.py)
+- [Direction estimation and beamforming](core/dsp_engine.py) · [Grouping speech turns](core/speaker_engine.py)
+- [Event rules and serial controller](hardware/haptic_controller.py) · [Optional classifier](hardware/yamnet_detector.py)
+- [Browser controls](static/app.js) · [Dashboard layout](static/index.html)
+
+### Optional audio generators
+
+- `python core/generate_demo.py` regenerates the six-second fallback WAV. It overwrites that sample file.
+- `python core/generate_human_convo.py` requires Windows, `pywin32` and three SAPI voices. Its outputs go to `data/generated/`. You can upload the generated conversation without replacing the bundled scene.
+
+## Team
+
+Raghav Chugh · Daksh Jain · Aditya N Chowdhury · Tanishq Gandharv · Sanya Chauhan
+
+Supervised by Dr. Deepti Mittal and Dr. Debasmita Mondal, Department of Electrical & Instrumentation Engineering, TIET.

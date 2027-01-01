@@ -29,7 +29,7 @@
 
 <!-- TITLE -->
 <text x="20" y="30" class="b" style="font-size:13px">DHAS — WIRING SCHEMATIC v6 (verified)</text>
-<text x="20" y="46" class="s">ESP32-S3 · 4× INMP441 · 2× MAX98357A · ERM haptic · USB-C + Wi-Fi/BLE</text>
+<text x="20" y="46" class="s">ESP32-S3 · 4× INMP441 · 2× MAX98357A · ERM haptic · USB-C</text>
 
 <!-- ============ EAR CUP GROUPS ============ -->
 <rect x="15" y="140" width="320" height="300" rx="8" fill="none" stroke="#46b87a" stroke-dasharray="6,4" opacity=".6"/>
@@ -231,7 +231,7 @@
 
 <!-- ============ HAPTIC ============ -->
 <path class="w hap" d="M820 470 H960 V700 H975"/>
-<text x="890" y="465" class="s m ch">HAPTIC PWM</text>
+<text x="890" y="465" class="s m ch">HAPTIC ON/OFF</text>
 <rect x="945" y="545" width="505" height="250" rx="8" fill="none" stroke="#ff6b5a" stroke-dasharray="6,4" opacity=".6"/>
 <text x="1440" y="563" class="t b e ch">HAPTIC DRIVER</text>
 <!-- R1 -->
@@ -262,10 +262,10 @@
 <!-- how it fires -->
 <text x="1190" y="700" class="t b">How it fires:</text>
 <text x="1190" y="714" class="s">mics → ESP32 → USB → laptop</text>
-<text x="1190" y="727" class="s">DangerAcousticDetector finds siren/horn</text>
-<text x="1190" y="740" class="s">→ HAPTIC:255:400:EMERGENCY_DOUBLE_PULSE</text>
-<text x="1190" y="753" class="s">→ GPIO7 PWM 5kHz → Q1 → M1 buzzes</text>
-<text x="1190" y="766" class="s">Cap duty ≈150/255 (3V motor on 5V)</text>
+<text x="1190" y="727" class="s">Browser playback reaches cue</text>
+<text x="1190" y="740" class="s">→ HAPTIC:255:350:EMERGENCY_DOUBLE_PULSE</text>
+<text x="1190" y="753" class="s">→ GPIO7 digital pulse → Q1 → M1</text>
+<text x="1190" y="766" class="s">STOP: verify motor supply. No PWM limit.</text>
 
 <!-- ============ LAPTOP LINKS ============ -->
 <path class="w usb" style="stroke-width:3" d="M600 642 V850"/>
@@ -282,8 +282,8 @@
 <text x="470" y="872" class="t b cb">HOST LAPTOP — FastAPI + Python DSP</text>
 <text x="470" y="890" class="s">① USB-C (recommended): shows up as a COM/CDC port — mic audio up + HAPTIC commands down</text>
 <text x="470" y="904" class="s">   Use the board's NATIVE USB port, not the UART one (115200 baud is too slow for audio)</text>
-<text x="470" y="921" class="s">② Wi-Fi (optional, no wires): ESP32 joins Wi-Fi → laptop opens ws://&lt;esp-ip&gt;/ws</text>
-<text x="470" y="936" class="s">③ BLE (optional): too slow for audio — only for control / alerts</text>
+<text x="470" y="921" class="s">② Wi-Fi transport is future work. The browser WebSocket connects to Python.</text>
+<text x="470" y="936" class="s">③ BLE control is future work.</text>
 <text x="470" y="955" class="s cg">Wi-Fi + Bluetooth are built into the ESP32-S3: nothing extra to buy or wire</text>
 
 <!-- ============ LEGEND ============ -->

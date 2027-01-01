@@ -19,3 +19,6 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+
+# Optional SAPI audio generator
+data/generated/

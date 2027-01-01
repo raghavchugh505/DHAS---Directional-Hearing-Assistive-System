@@ -7,3 +7,5 @@ data/processed/*
 data/uploads/*
 data/sample_audio/temp_voices/
 start_public_server.bat
+
+data/generated/

@@ -1,14 +1,21 @@
 import os
-import win32com.client
+from pathlib import Path
 import soundfile as sf
 import numpy as np
 
+OUTPUT_DIR = Path(__file__).resolve().parents[1] / "data" / "generated"
+
+
 def synthesize_direct_sapi():
-    temp_dir = r"C:\Users\Raghav\.gemini\antigravity\scratch\hearing_assistive_system\data\sample_audio\temp_voices"
+    # Optional Windows-only generator. The dashboard never imports pywin32.
+    import win32com.client
+    temp_dir = OUTPUT_DIR / "temp_voices"
     os.makedirs(temp_dir, exist_ok=True)
 
     spk_engine = win32com.client.Dispatch("SAPI.SpVoice")
     voices = spk_engine.GetVoices()
+    if voices.Count < 3:
+        raise RuntimeError("This optional demo requires three Windows SAPI voices.")
     
     dialogue = [
         ("spk1.wav", 0, "Can you hear my voice clearly through all this background noise?"),
@@ -57,11 +64,8 @@ def build_multichannel_conversation():
     voice_files = synthesize_direct_sapi()
     target_sr = 16000
     n_mics = 4
-    mic_radius = 0.045
     c = 343.0
-
-    angles_mic = np.linspace(0, 2 * np.pi, n_mics, endpoint=False)
-    mic_coords = np.column_stack([mic_radius * np.cos(angles_mic), mic_radius * np.sin(angles_mic)])
+    mic_coords = np.array([[.084, .026], [.084, -.026], [-.084, .026], [-.084, -.026]])
 
     audio_tracks = []
     for vf in voice_files:
@@ -137,12 +141,16 @@ def build_multichannel_conversation():
     ]
 
     multi_ch = np.zeros((total_samples, n_mics), dtype=np.float32)
-    for sig, theta in sources:
-        dir_vec = np.array([np.cos(theta), np.sin(theta)])
+    clean_mic0 = np.zeros(total_samples, dtype=np.float32)
+    for source_index, (sig, theta) in enumerate(sources):
+        dir_vec = np.array([np.sin(theta), np.cos(theta)])
         for ch in range(n_mics):
             delay_sec = -np.dot(mic_coords[ch], dir_vec) / c
             delay_samples = int(np.round(delay_sec * target_sr))
-            multi_ch[:, ch] += np.roll(sig, delay_samples)
+            shifted = np.roll(sig, delay_samples)
+            multi_ch[:, ch] += shifted
+            if source_index < 3 and ch == 0:
+                clean_mic0 += shifted
 
     # Add gentle ambient pink noise
     white = np.random.normal(0, 0.020, size=multi_ch.shape)
@@ -152,16 +160,17 @@ def build_multichannel_conversation():
         multi_ch[:, ch] += hvac_noise[:, ch]
 
     peak = np.max(np.abs(multi_ch))
+    scaling_factor = 1.0
     if peak > 0:
         scaling_factor = 0.94 / peak
         multi_ch = multi_ch * scaling_factor
 
     # Generate ground-truth clean speech signal (S1 + S2 + S3 with no cat, crow, horn, or hiss)
-    clean_dialogue_speech = (s1_full + s2_full + s3_full) * scaling_factor
+    clean_dialogue_speech = clean_mic0 * scaling_factor
     noise_only_track = multi_ch[:, 0] - clean_dialogue_speech
 
-    out_dir = r"C:\Users\Raghav\.gemini\antigravity\scratch\hearing_assistive_system\data\sample_audio"
-    final_out = os.path.join(out_dir, "simulated_4speaker_scene.wav")
+    out_dir = OUTPUT_DIR
+    final_out = os.path.join(out_dir, "three_voice_conversation.wav")
     clean_out = os.path.join(out_dir, "simulated_clean_speech_reference.wav")
     noise_out = os.path.join(out_dir, "simulated_noise_reference.wav")
 

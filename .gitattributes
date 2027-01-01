@@ -1,0 +1,3 @@
+# Keep generated samples and third-party libraries out of source-language statistics.
+hardware/dhas_hardware_test/sound_data.h linguist-generated=true
+static/chart.js linguist-vendored=true
