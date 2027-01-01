@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DHAS - Directional Hearing Assistive System - Multi-Method Acoustic Workstation</title>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/static/chart.js"></script>
     <style>
         :root {
             --bg: #070a12;
@@ -25,12 +25,12 @@
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Space Grotesk', sans-serif; background: var(--bg); color: var(--text-primary); min-height: 100vh; padding: 20px 28px; }
-        .header { display: flex;-justify-content: space-between; align-items: center; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
-        .title-grouph1 { font-size: 22px; font-weight: 700; background: linear-gradient(135deg, #38bdf8 0%, #a855f7 50%, #f43f5e 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: flex; align-items: center; gap: 12px; }
-        .statuu-pill { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 6px 14px; border-radius: 9999px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--success); font-family: 'JetBrains Mono', monospace; }
+        .header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+        .title-group h1 { font-size: 22px; font-weight: 700; background: linear-gradient(135deg, #38bdf8 0%, #a855f7 50%, #f43f5e 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: flex; align-items: center; gap: 12px; }
+        .status-pill { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 6px 14px; border-radius: 9999px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--success); font-family: 'JetBrains Mono', monospace; }
         .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px var(--success); }
         .tab-bar { display: flex; gap: 8px; background: var(--surface); padding: 6px; border-radius: 12px; border: 1px solid var(--border); margin-bottom: 24px; flex-wrap: wrap; }
-        .tab-btn { background: transparent; border: none; color: var(--text-secondary); font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 14px; padding: 10px 18px; border-radius: 8px; cursor: pointer; transition: all 02s ease; display: flex; align-items: center; gap: 8px; }
+        .tab-btn { background: transparent; border: none; color: var(--text-secondary); font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 14px; padding: 10px 18px; border-radius: 8px; cursor: pointer; transition: all .2s ease; display: flex; align-items: center; gap: 8px; }
         .tab-btn:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.05); }
         .tab-btn.active { background: var(--surface-elevated); color: var(--accent); border: 1px solid var(--border-light); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); }
         .tab-pane { display: none; }
@@ -64,6 +64,17 @@
         .mfcc-row { display: flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 10px; }
         .mfcc-cells { display: flex; flex: 1; gap: 2px; height: 14px; }
         .mfcc-cell { flex: 1; border-radius: 2px; }
+        .btn:disabled { opacity: .55; cursor: not-allowed; }
+        .grid-3 { align-items: start; }
+        .card { min-width: 0; overflow-wrap: anywhere; }
+        .radar-box { max-width: 100%; height: auto; aspect-ratio: 1; }
+        @media (max-width: 1160px) {
+            .grid-3, .grid-2 { grid-template-columns: 1fr; }
+            .header, .card-header, .speaker-item { flex-wrap: wrap; gap: 10px; }
+            body { padding: 14px; }
+            .card { padding: 12px; }
+            #recordDurationSelect { max-width: 52%; }
+        }
     </style>
 </head>
 <body>
@@ -74,16 +85,17 @@
         </div>
         <div class="status-pill">
             <span class="dot" id="wsDot"></span>
-            <span id="wsStatus">Hardware Bridge & Engine Online</span>
+            <span id="wsStatus">Connecting to dashboard…</span>
         </div>
     </header>
 
+    <p id="hardwareMode" role="status" style="margin: 12px 0; color: var(--text-secondary); font-size:13px">Checking headset configuration…</p>
     <nav class="tab-bar">
         <button class="tab-btn active" onclick="switchTab('tab-overview')">🎛️ Overview & Selective Listening</button>
         <button class="tab-btn" onclick="switchTab('tab-vad')">🎙 Method 1: Voice Activity Detection (VAD)</button>
         <button class="tab-btn" onclick="switchTab('tab-doa')">🧼 Method 2: Direction of Arrival (DoA)</button>
-        <button class="tab-btn" onclick="switchTab('tab-mfcc')">🥬 Method 3: MFCC & Speaker Biometrics</button>
-        <button class="tab-btn" onclick="switchTab('tab-haptics')">⚡ Haptic Danger Alert System</button>
+        <button class="tab-btn" onclick="switchTab('tab-mfcc')">Method 3: MFCC & Voice Features</button>
+        <button class="tab-btn" onclick="switchTab('tab-haptics')">Playback Cues</button>
     </nav>
 
     <!-- TAB 1: OVERVIEW -->
@@ -95,7 +107,7 @@
                     <span class="badge">Dual Flow</span>
                 </div>
                 <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 14px;">
-                    Simulate 4 distinct speakers with realistic ambient room noise and horn danger alert, or upload any audio/video file (WAV, MP3, MP4, FLAC).
+                    Try the four-source simulation or upload a recording (0.25 s minimum, 25 MB maximum). Only four-channel array audio carries measured spatial cues. Mono and stereo use a simulated 45° source.
                 </p>
                 <div style="display: flex; gap: 8px; align-items: stretch; margin-bottom: 8px;">
                     <select id="recordDurationSelect" style="background: #1e293b; color: #f8fafc; border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; font-size: 13px; font-weight: 600; cursor: pointer; outline: none;">
@@ -105,7 +117,7 @@
                         <option value="5.0">⏱️ 5.0s (Short)</option>
                         <option value="3.5">⏱️ 3.5s (Quick Test)</option>
                     </select>
-                    <button class="btn" id="btnRecordHeadset" style="flex: 1; background: linear-gradient(135deg, #10b981, #059669); font-size: 14px; padding: 12px; margin-bottom: 0;" onclick="recordFromHeadset()">🎙️ Record Live from Headset</button>
+                    <button class="btn" id="btnRecordHeadset" style="flex: 1; background: linear-gradient(135deg, #10b981, #059669); font-size: 14px; padding: 12px; margin-bottom: 0;" onclick="recordFromHeadset()">Record</button>
                 </div>
                 <button class="btn btn-top" onclick="loadSampleScenario()">🚀 Load 4-Speaker Simulated Scene (With Noise)</button>
                 <input type="file" id="audioUpload" accept=".wav,.flac,.mp3,.mp4,.m4a,.aac,.ogg" style="display: none;" onchange="handleFileUpload(event)">
@@ -125,14 +137,14 @@
 
                 <div style="margin-top: 14px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                        <h4 style="font-size: 12px; color: var(--accent); font-weight: 600;">🎙️ Raw Mic Input (Direct from Headset)</h4>
-                        <span class="badge">Raw Mics</span>
+                        <h4 style="font-size: 12px; color: var(--accent); font-weight: 600;">🎙️ Input reference</h4>
+                        <span class="badge">Mono mix</span>
                     </div>
                     <div class="audio-player-box" style="margin-bottom: 8px;">
                         <span id="rawAudioLabel" style="font-size: 11px; color: var(--text-secondary);">No audio loaded</span>
                         <audio id="rawAudioPlayer" controls></audio>
                     </div>
-                    <button class="btn btn-outline" style="border-color: var(--accent); color: var(--accent); margin-bottom: 8px;" onclick="playRawInBrowser()">▶ Play Raw Headset Mic Audio (Hear Direct Mics)</button>
+                    <button class="btn btn-outline" style="border-color: var(--accent); color: var(--accent); margin-bottom: 8px;" onclick="playRawInBrowser()">▶ Play input mix</button>
                     
                     <div style="margin-top: 8px; margin-bottom: 8px; padding: 10px; background: #0c121e; border-radius: 6px; border: 1px solid #1e293b;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
@@ -187,7 +199,7 @@
                 </div>
 
                 <div style="margin-top: 10px;">
-                    <h4 style="font-size: 12px; margin-bottom: 4px; color: var(--text-secondary);">Extracted Environmental Noise Only</h4>
+                    <h4 style="font-size: 12px; margin-bottom: 4px; color: var(--text-secondary);">Estimated residual noise</h4>
                     <div class="audio-player-box">
                         <span id="noiseAudioLabel" style="font-size: 11px; color: var(--text-secondary);">No noise profile</span>
                         <audio id="noiseAudioPlayer" controls></audio>
@@ -211,13 +223,13 @@
                 </div>
                 <div class="radar-box"><canvas id="radarCanvas" width="320" height="320"></canvas></div>
                 <p style="font-size: 12px; color: var(--text-secondary); text-align: center; margin-bottom: 12px;">
-                    Click any speaker on the radar to focus spatial beamforming and isolate speech.
+                    Use Solo or the volume sliders below. Each marker represents an estimated direction. Several people can share a direction.
                 </p>
                 <div class="audio-player-box">
                     <span id="isolatedAudioLabel" style="font-size: 12px; color: var(--accent); font-weight: 500;">Target Isolated Audio (Awaiting Selection...)</span>
                     <audio id="isolatedAudioPlayer" controls></audio>
                 </div>
-                <h4 style="font-size: 13px; margin-top: 14px; margin-bottom: 8px;">Detected Distinct Speakers:</h4>
+                <h4 style="font-size: 13px; margin-top: 14px; margin-bottom: 8px;">Estimated speech directions</h4>
                 <div class="speaker-list" id="speakerList">
                     <div style="color: var(--text-secondary); font-size: 12px; text-align: center; padding: 20px;">Load audio to detect acoustic sources.</div>
                 </div>
@@ -225,14 +237,14 @@
 
             <div class="card">
                 <div class="card-header">
-                    <h3 class="card-title">3. Safety Haptics</h3>
-                    <span class="badge" style="border-color: var(--danger); color: var(--danger);">Headset Alert</span>
+                    <h3 class="card-title">3. Haptic Playback</h3>
+                    <span class="badge" style="border-color: var(--danger); color: var(--danger);">Prototype</span>
                 </div>
                 <div class="haptic-alert-box" id="hapticBanner">
                     <div class="vibe-indicator" id="vibeIcon">♪</div>
                     <div>
-                        <h5 id="hapticTitle" style="font-size: 14px; font-weight: 600;">Haptic Ready</h5>
-                        <p id="hapticDesc" style="font-size: 12px; color: var(--text-secondary);">Listening for horns or transient spikes</p>
+                        <h5 id="hapticTitle" style="font-size: 14px; font-weight: 600;">Playback cues</h5>
+                        <p id="hapticDesc" style="font-size: 12px; color: var(--text-secondary);">Load a recording to scan for candidate sounds.</p>
                     </div>
                 </div>
                 <button class="btn btn-danger" onclick="testHapticVibe()">♪ Test Headset Vibration Pulse</button>
@@ -243,7 +255,7 @@
                         <span id="dangerLogCount" style="font-size: 11px; color: var(--danger); font-weight: bold;"></span>
                     </div>
                     <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 10px; line-height: 1.4;">
-                        Headset motor vibrates automatically whenever audio reaches these hazard timestamps during playback.
+                        Browser playback can request vibration at logged times. Detection runs after recording and may miss events. Do not rely on this demo for safety.
                     </p>
                     <div id="dangerLog" style="display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto;">
                         <div style="font-size: 12px; color: var(--text-secondary);">No hazards detected yet.</div>
@@ -257,7 +269,7 @@
         <div class="grid-2">
             <div class="card">
                 <div class="card-header">
-                    <h3 class="card-title">🎥 VAD Scientific Formulation</h3>
+                    <h3 class="card-title">Voice activity detection</h3>
                     <span class="badge">Front-End Gating</span>
                 </div>
                 <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 14px;">
@@ -266,7 +278,7 @@
                 <div style="background: #090e18; padding: 12px; border-radius: 8px; border: 1px solid var(--border); font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.6; margin-bottom: 14px;">
                     <div style="color: var(--accent);">E(m) = 1/N * Σ x(n)<sup>2</sup></div>
                     <div style="color: var(--amber); margin-top: 4px;">SF = exp(1/K Σ ln S(k)) / (1/K Σ S(k))</div>
-                    <div style="color: var(--text-secondary); margin-top: 4px;">P(Speech) = σ(SNR) * (1 - SF)</div>
+                    <div style="color: var(--text-secondary); margin-top: 4px;">Base score = σ(0.5 × (energy ratio − 4)) × (1 − 0.6 × SF)</div>
                 </div>
                 <ul style="font-size: 13px; color: var(--text-secondary); line-height: 1.7; padding-left: 18px;">
                     <li><strong>Short-Time Energy (STE)</strong>: Detects high-power acoustic envelopes.</li>
@@ -277,7 +289,7 @@
             <div class="card">
                 <div class="card-header">
                     <h3 class="card-title">VAD Probability & Energy Timeline</h3>
-                    <span class="badge">Real-Time Analysis</span>
+                    <span class="badge">Recorded audio</span>
                 </div>
                 <div class="chart-box"><canvas id="vadChart"></canvas></div>
                 <div style="margin-top: 14px; font-size: 12px; color: var(--text-secondary); display: flex; justify-content: space-between;">
@@ -293,20 +305,20 @@
         <div class="grid-2">
             <div class="card">
                 <div class="card-header">
-                    <h3 class="card-title">🧼 DoA & Spatial Beamforming</h3>
+                    <h3 class="card-title">DoA & spatial beamforming</h3>
                     <span class="badge">SRP-PHAU / GCC-PHAT</span>
                 </div>
                 <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 14px;">
-                    <strong>Direction of Arrival (DoA)</strong> calculates the spatial incident angle (θ) by measuring Time Difference of Arrival (τ6sub>ij</sub>) across microphone pairs.
+                    <strong>Direction of Arrival (DoA)</strong> calculates the spatial incident angle (θ) by measuring Time Difference of Arrival (τ<sub>ij</sub>) across microphone pairs.
                 </p>
                 <div style="background: #090e18; padding: 12px; border-radius: 8px; border: 1px solid var(--border); font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.6; margin-bottom: 14px;">
                     <div style="color: var(--accent);">R_PHAT(f) = (X_i(f) * X_j*(f)) / |X_i(f) * X_j*(f)|</div>
-                    <div style="color: var(--amber); margin-top: 4px;">τ_ij = (vec(d_ij) · vec(u):θ))) / c</div>
-                    <div style="color: #10b981; margin-top: 4px;">P_SRP(θ) = Σ ʯ GCC_ij(Ĵ_ij):θ))</div>
+                    <div style="color: var(--amber); margin-top: 4px;">τ_ij = −(position_i − position_j) · direction(θ) / c</div>
+                    <div style="color: #10b981; margin-top: 4px;">Score each angle by agreement with six measured delays.</div>
                 </div>
                 <ul style="font-size: 13px; color: var(--text-secondary); line-height: 1.7; padding-left: 18px;">
-                    <li><strong>GCC-PHAT Phase Transform</strong>: Whitens spectrum to eliminate room reverberation echoes.</li>
-                    <li><strong>4-Microphone Circular Geometry</strong>: Eliminates front-back ambiguity across full 360° azimuth.</li>
+                    <li><strong>GCC-PHAT Phase Transform</strong>: Weights phase information to estimate pairwise delays. Reflections can shift the peaks.</li>
+                    <li><strong>Rectangular array</strong>: Front and rear microphones help distinguish directions.</li>
                     <li><strong>Spatial Delay-and-Sum Beamformer</strong>: Aligns phase delays towards target angle θ to isolate speech.</li>
                 </ul>
             </div>
@@ -332,7 +344,7 @@
                     <span class="badge">Speaker Timbre</span>
                 </div>
                 <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 14px;">
-                    <strong>MFCCs</strong> capture physical vocal tract resonances (formants) of different speakers, enabling machine learning clustering to differentiate who is speaking.
+                    <strong>MFCCs</strong> summarize the frequency envelope of a track. This dashboard groups speech by angle and time. It does not identify people by voice.
                 </p>
                 <div style="background: #090e18; padding: 12px; border-radius: 8px; border: 1px solid var(--border); font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.6; margin-bottom: 14px;">
                     <div style="color: var(--accent);">Mel(f) = 2595 * log10(1 + f/700)</div>
@@ -368,37 +380,34 @@
         <div class="grid-2">
             <div class="card">
                 <div class="card-header">
-                    <h3 class="card-title">⚡ High-Speed Haptic System Architecture</h3>
-                    <span class="badge" style="color: var(--danger); border-color: var(--danger);">Sub-30ms Latency</span>
+                    <h3 class="card-title">Haptic playback path</h3>
+                    <span class="badge" style="color: var(--danger); border-color: var(--danger);">Recorded events</span>
                 </div>
                 <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 14px;">
-                    Hearing-impaired users need instantaneous tactile feedback when life-critical acoustic hazards occur (car horns, sirens, alarms).
+                    Spectral rules flag possible horns, sirens and alarms. Optional YAMNet labels provide context only. Browser playback sends cue requests to the host.
                 </p>
                 <div style="background: #090e18; padding: 12px; border-radius: 8px; border: 1px solid var(--border); font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.6; margin-bottom: 14px;">
-                    <div style="color: var(--danger);">Crest Factor = Peak Amplitude / RMS Energy</div>
-                    <div style="color: var(--amber); margin-top: 4px;">Danger Condition: CF ≠ 3.5 OR dB ≥ -8.0 dB</div>
+                    <div style="color: var(--danger);">Frame length 40 ms · Step 20 ms · Per-microphone history</div>
+                    <div style="color: var(--amber); margin-top: 4px;">At least three loud, tonal frames in the last six, plus event-specific frequency and level checks.</div>
                     <div style="color: var(--accent); margin-top: 4px;">Serial Command: HAPTIC:255:350:EMERGENCY_DOUBLE_PULSE</div>
                 </div>
-                <button class="btn btn-danger" onclick="testHapticVibe()">⚢ Test Emergency Headset Vibration</button>
+                <button class="btn btn-danger" onclick="testHapticVibe()">Test vibration request</button>
             </div>
             <div class="card">
                 <div class="card-header">
                     <h3 class="card-title">Hardware Schematic & Protocol</h3>
-                    <span class="badge">Arduino / ESP32</span>
+                    <span class="badge">ESP32-S3</span>
                 </div>
                 <div style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-secondary); background: #080c14; padding: 14px; border-radius: 8px; border: 1px solid var(--border); line-height: 1.7;">
-                    <div>[Microphone Array]  --> [FastAPI Core DSP / PAPRDetector]</div>
-                    <div style="margin-left: 200px;">|</div>
-                    <div style="margin-left: 200px;">v (Serial 115200 Baud / USB-OTG)</div>
-                    <div>[Arduino Nano / ESP32]  --> [DRV2605L Haptic Driver]</div>
-                    <div style="margin-left: 200px;">|</div>
-                    <div style="margin-left: 200px;">v (PWM Drive Pulse)</div>
-                    <div>[ERM / LRA High-Speed Vibration Motors in Headset Band]</div>
+                    <div>Recorded audio → Python analysis → event log</div>
+                    <div>Browser playback → FastAPI → USB serial</div>
+                    <div>ESP32-S3 → GPIO 7 → 2N2222 → coin motor</div>
+                    <p>Direct headset audio streaming does not trigger timed pulses in the bundled firmware.</p>
                 </div>
             </div>
         </div>
     </section>
 
-    <script src="/static/app.js?v=20261020_09"></script>
+    <script src="/static/app.js?v=2"></script>
 </body>
 </html>

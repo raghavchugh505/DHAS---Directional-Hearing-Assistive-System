@@ -5,10 +5,7 @@ from typing import Tuple, Optional, List
 
 class SpeechNoiseSeparator:
     """
-    Intelligent, transparent speech enhancement for DHAS Headset.
-    Removes ambient background drone, mic hiss, and acoustic hazards while 
-    preserving 100% of natural human speech dynamics, vocal pitch harmonics,
-    formants, and unvoiced consonants without cutting out or robotic distortion.
+    Reduce stationary noise and attenuate pauses using a speech mask.
     """
     def __init__(self, sample_rate: int = 16000):
         self.sample_rate = sample_rate
@@ -40,7 +37,7 @@ class SpeechNoiseSeparator:
                     b_notch, a_notch = signal.iirnotch(sf_hz, Q=25.0, fs=self.sample_rate)
                     processed = signal.filtfilt(b_notch, a_notch, processed)
 
-        # 3. Spectral subtraction denoising (prop_decrease=0.58: medium natural reduction without speech timbre degradation)
+        # 3. Stationary spectral gating (prop_decrease=0.58)
         clean_speech = None
         if len(processed) >= 2048:
             try:

@@ -25,7 +25,7 @@ const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
 const ws = new WebSocket(protocol + "//" + window.location.host + "/ws/live");
 
 ws.onopen = function() {
-    document.getElementById("wsStatus").innerText = "Live WebSocket Connected";
+    document.getElementById("wsStatus").innerText = "Dashboard connected";
     document.getElementById("wsDot").style.background = "#10b981";
 };
 
@@ -45,7 +45,7 @@ function triggerHapticUiAlert(data) {
     const desc = document.getElementById("hapticDesc");
 
     title.innerText = data.message || "HIGH VIBRATION ALERT TRIGGERED!";
-    desc.innerText = "Duration: " + data.duration_ms + "ms | Intensity: " + data.intensity + "/255 | Pattern: " + data.pattern;
+    desc.innerText = data.serial_written ? "Serial command sent. Motor response unverified." : "Preview only · No serial command sent";
 
     banner.classList.add("pulsing");
     icon.classList.add("active");
@@ -136,7 +136,7 @@ function recordFromHeadset() {
     const dur = sel ? parseFloat(sel.value) || 30.0 : 30.0;
 
     const btn = document.getElementById("btnRecordHeadset");
-    const origText = btn ? btn.innerHTML : "🎙️ Record Live from Headset";
+    const origText = btn ? btn.innerHTML : "🎙️ Record from Headset";
     
     let countdown = Math.round(dur);
     let timerId = null;
@@ -162,7 +162,7 @@ function recordFromHeadset() {
         .then(function(res) { return res.json(); })
         .then(function(data) {
             if (timerId) clearInterval(timerId);
-            if (btn) {
+            if (btn && data.status === "success") {
                 btn.innerHTML = "✅ Recorded & Processed!";
                 btn.style.background = "linear-gradient(135deg, #10b981, #059669)";
                 setTimeout(function() {
@@ -172,9 +172,6 @@ function recordFromHeadset() {
             }
             if (data.status === "success") {
                 handlePipelineResult(data.result);
-                // Play clean recorded speech in laptop speaker and stream to headset speakers!
-                setTimeout(playCleanInBrowser, 400);
-                setTimeout(playThroughHeadsetSpeakers, 800);
             } else {
                 if (btn) {
                     btn.innerHTML = origText;
@@ -234,12 +231,16 @@ function playThroughHeadsetSpeakers() {
 function playRawInBrowser() {
     const player = document.getElementById("rawAudioPlayer");
     if (player && player.src && player.src.length > 5) {
+        if (currentPipelineData) {
+            player.src = currentPipelineData.original_audio_url + "?t=" + Date.now();
+            document.getElementById("rawAudioLabel").innerText = "Input mix · " + currentPipelineData.filename;
+        }
         player.currentTime = 0;
         player.play().catch(function(e) {
             console.log("Raw playback error:", e);
         });
     } else {
-        alert("No audio recorded yet! Click '🎙️ Record Live from Headset' first.");
+        alert("No audio recorded yet! Click '🎙️ Record from Headset' first.");
     }
 }
 
@@ -287,7 +288,7 @@ function playCleanInBrowser() {
             console.log("Playback error:", e);
         });
     } else {
-        alert("No audio recorded yet! Click '🎙️ Record Live from Headset' first.");
+        alert("No audio recorded yet! Click '🎙️ Record from Headset' first.");
     }
 }
 
@@ -312,6 +313,7 @@ function handleFileUpload(e) {
 }
 
 function handlePipelineResult(data) {
+    if (data.status !== "success") throw new Error(data.detail || data.message || "Processing failed");
     currentPipelineData = data;
     
     // Initialize volume state: by default, isolate Speaker 1 at 100%, others at 0%
@@ -342,7 +344,7 @@ function handlePipelineResult(data) {
 
     // 3. Extracted Noise Only Player
     const noiseLabel = document.getElementById("noiseAudioLabel");
-    if (noiseLabel) noiseLabel.innerText = "Extracted Noise Track (Crows, Cats & Horns)";
+    if (noiseLabel) noiseLabel.innerText = "Residual signal · may contain speech";
     const noisePlayer = document.getElementById("noiseAudioPlayer");
     if (noisePlayer && data.noise_only_url) noisePlayer.src = data.noise_only_url + "?t=" + Date.now();
 
@@ -387,7 +389,7 @@ function handlePipelineResult(data) {
     document.getElementById("statDur").innerText = data.duration_sec + " s";
     document.getElementById("statSr").innerText = data.sample_rate + " Hz";
     document.getElementById("statSpeech").innerText = data.speech_frames_count + " frames";
-    document.getElementById("statCh").innerText = data.channels + " channels";
+    document.getElementById("statCh").innerText = data.simulated_direction ? data.input_channels + " input · simulated 45°" : data.channels + " channels";
 
     renderSpeakerList();
     drawRadar();
@@ -413,7 +415,7 @@ function handlePipelineResult(data) {
         const hapticTitle = document.getElementById("hapticTitle");
         const hapticDesc = document.getElementById("hapticDesc");
         if (hapticTitle && hapticDesc) {
-            hapticTitle.innerText = "🚨 " + data.danger_events.length + " Acoustic Hazards Detected";
+            hapticTitle.innerText = "🚨 " + data.danger_events.length + (data.danger_events.length === 1 ? " possible event" : " possible events");
             hapticDesc.innerText = "First detected at " + (firstEv.timestamp_str || firstEv.time_formatted || (firstEv.time_ms/1000).toFixed(1) + "s") + " (" + firstEv.type + ")";
         }
 
@@ -437,10 +439,10 @@ function handlePipelineResult(data) {
         const hapticTitle = document.getElementById("hapticTitle");
         const hapticDesc = document.getElementById("hapticDesc");
         if (hapticTitle && hapticDesc) {
-            hapticTitle.innerText = "Haptic Ready";
-            hapticDesc.innerText = "No acoustic hazards in current audio";
+            hapticTitle.innerText = "Playback cues";
+            hapticDesc.innerText = "No candidate sounds flagged";
         }
-        logContainer.innerHTML = "<div style=\"font-size: 12px; color: var(--text-secondary); padding: 8px;\">✓ Safe: No acoustic hazards detected in this recording.</div>";
+        logContainer.innerHTML = "<div style=\"font-size: 12px; color: var(--text-secondary); padding: 8px;\">No rule matches. Some sounds may be missed.</div>";
     }
 
     renderVadChart(data.vad_timeline, data.danger_events);
@@ -558,7 +560,10 @@ function renderSpeakerList() {
     });
 }
 
+let mixRequest = 0;
+let mixQueue = Promise.resolve();
 function updateSpeakerMix(autoPlay) {
+    const request = ++mixRequest;
     if (autoPlay === undefined) autoPlay = false;
     if (!currentPipelineData || !currentPipelineData.speakers) return;
 
@@ -575,9 +580,17 @@ function updateSpeakerMix(autoPlay) {
     const label = document.getElementById("isolatedAudioLabel");
 
     if (activeList.length === 0) {
+        const player = document.getElementById("isolatedAudioPlayer");
+        player.pause();
+        player.removeAttribute("src");
+        player.load();
+        if (!payloadSpeakers.length) {
+            badge.innerText = "No direction found";
+            label.innerText = "No speaker mix available. You can still play the input and filtered audio.";
+            return;
+        }
         badge.innerText = "All Speakers Muted";
         label.innerText = "All speakers muted. Select one or more speakers above to listen.";
-        return;
     } else if (activeList.length === 1) {
         badge.innerText = "Focused: " + activeList[0].speaker_id + " (" + Math.round(activeList[0].volume * 100) + "%)";
         label.innerText = "Isolated: " + activeList[0].speaker_id + " (Rest of speakers silenced)";
@@ -586,22 +599,26 @@ function updateSpeakerMix(autoPlay) {
         label.innerText = "Synthesizing Custom Multi-Speaker Mix (" + activeList.map(function(s) { return s.speaker_id + " @" + Math.round(s.volume*100) + "%"; }).join(", ") + ")...";
     }
 
-    fetch("/api/mix_speakers", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ speakers: payloadSpeakers })
-    })
-    .then(function(res) { return res.json(); })
-    .then(function(data) {
-        if (data.status === "success") {
-            const player = document.getElementById("isolatedAudioPlayer");
-            player.src = data.audio_url + "?t=" + Date.now();
-            if (autoPlay) {
-                player.play().catch(function() {});
+    // Serialize writes to the shared WAV and discard superseded slider positions.
+    mixQueue = mixQueue.then(function() {
+        if (request !== mixRequest) return;
+        return fetch("/api/mix_speakers", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ speakers: payloadSpeakers })
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+            if (data.status === "success" && activeList.length && request === mixRequest) {
+                const player = document.getElementById("isolatedAudioPlayer");
+                player.src = data.audio_url + "?t=" + Date.now();
+                if (autoPlay) {
+                    player.play().catch(function() {});
+                }
+                label.innerText = "Selective Mix: " + activeList.map(function(s) { return s.speaker_id + " (" + Math.round(s.volume*100) + "%)"; }).join(" + ");
             }
-            label.innerText = "Selective Mix: " + activeList.map(function(s) { return s.speaker_id + " (" + Math.round(s.volume*100) + "%)"; }).join(" + ");
-        }
-    });
+        });
+    }).catch(function(err) { console.error("Mix failed", err); });
 }
 
 function jumpToHazardTime(seconds) {
@@ -636,6 +653,7 @@ function attachHazardSyncToPlayer(player) {
     });
 
     player.addEventListener("timeupdate", function() {
+        if (player.paused || player.seeking) return;
         if (!currentPipelineData || !currentPipelineData.danger_events) return;
         const curSec = player.currentTime;
         currentPipelineData.danger_events.forEach(function(ev, idx) {
@@ -644,14 +662,9 @@ function attachHazardSyncToPlayer(player) {
                 triggeredCues.add(idx);
                 // Trigger physical vibration motor on headset
                 fetch("/api/haptic/cue_vibe?time_ms=" + ev.time_ms + "&event_type=" + encodeURIComponent(ev.type), { method: "POST" })
-                    .catch(function() {});
-                // Show visual UI alert pulse
-                triggerHapticUiAlert({
-                    message: "🚨 ALERT AT " + (ev.timestamp_str || (evSec.toFixed(1) + "s")) + ": " + ev.type,
-                    duration_ms: 350,
-                    intensity: 255,
-                    pattern: "EMERGENCY_DOUBLE_PULSE"
-                });
+                    .then(function(res) { return res.json(); })
+                    .then(function(data) { triggerHapticUiAlert(data.details); })
+                    .catch(function(err) { console.warn("Playback cue unavailable", err); });
             }
         });
     });
@@ -800,6 +813,17 @@ function renderMfccForSelectedSpeaker() {
         }
     });
 }
+
+fetch("/api/headset/status")
+    .then(res => res.json())
+    .then(function(status) {
+        document.getElementById("hardwareMode").innerText = status.configured
+            ? "Serial port configured · Verify motor supply before use. Analysis follows recording."
+            : "Software demo · Load the sample or upload audio. Headset controls require DHAS_PORT.";
+        document.querySelectorAll("#btnRecordHeadset, #btnPlayHeadset, [onclick='testHeadsetChime()']")
+            .forEach(button => { button.disabled = !status.configured; });
+    })
+    .catch(() => { document.getElementById("hardwareMode").innerText = "Headset status unavailable"; });
 
 function testHapticVibe() {
     fetch("/api/haptic/manual_test", {method: "POST"})

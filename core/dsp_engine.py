@@ -164,7 +164,8 @@ class SpatialBeamformer:
 
         aligned_stfts = np.zeros_like(stfts)
         for ch in range(n_mics):
-            phase_shift = np.exp(-1j * 2 * np.pi * freqs[:, None] * delays[ch])
+            # Undo the arrival delay. A delayed channel needs a phase advance.
+            phase_shift = np.exp(1j * 2 * np.pi * freqs[:, None] * delays[ch])
             aligned_stfts[ch] = stfts[ch] * phase_shift
 
         beamformed_stft = np.mean(aligned_stfts, axis=0)

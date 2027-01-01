@@ -5,7 +5,7 @@ from typing import Optional, Dict, Any, Callable, List
 
 class DangerAcousticDetector:
     """
-    Intelligent Two-Stage Acoustic Hazard Detector for DHAS Headset.
+    Spectral rules with optional model annotations for DHAS recordings.
     
     Filters out benign acoustic events (claps, door slams, speech, thumps)
     by analyzing spectral purity, frequency band concentration, and temporal duration.
@@ -23,7 +23,7 @@ class DangerAcousticDetector:
         self.last_trigger_time = 0.0
 
         # Temporal history tracking (tracks recent 40ms frames to verify duration)
-        self.history_frames = 6  # ~240 ms window
+        self.history_frames = 6  # 140 ms span with 40 ms frames and 20 ms hops
         self.recent_peaks = []
         self.recent_tonal_ratios = []
         self.recent_dbs = []
@@ -134,7 +134,7 @@ class DangerAcousticDetector:
         confidence = 0.0
 
         # Check sustained duration: how many of the last N frames were loud & tonal?
-        # A true siren or alarm wails continuously (at least ~120ms = 3 frames), avoiding transient speech phonemes
+        # Three qualifying frames out of six, including the current history slot.
         sustained_tonal_count = sum(1 for t, d in zip(self.recent_tonal_ratios, self.recent_dbs) if t > 0.15 and d > self.min_db)
         is_sustained = sustained_tonal_count >= 3
 
@@ -215,6 +215,8 @@ class HapticAlertController:
         self.listeners.append(callback)
 
     def _open_port(self):
+        if not self.port:
+            raise RuntimeError("Headset disabled. Set DHAS_PORT to select a device.")
         import serial
         conn = serial.Serial()
         conn.port = self.port
@@ -285,6 +287,7 @@ class HapticAlertController:
     def trigger_haptic(self, intensity: int = 255, duration_ms: int = 350, pattern: str = 'PULSE_SER', display_msg: str = 'DANGER LOUD NOISE'):
         alert_payload = {
             'type': 'HAPTIC_TRIGGER',
+            'serial_written': False,
             'intensity': intensity,
             'duration_ms': duration_ms,
             'pattern': pattern,
@@ -297,6 +300,7 @@ class HapticAlertController:
             if now - self._last_serial_write >= self.MIN_TRIGGER_INTERVAL:
                 self._last_serial_write = now
                 if self._write(f"HAPTIC:{intensity}:{duration_ms}:{pattern}\n"):
+                    alert_payload["serial_written"] = True
                     self._schedule_stop(duration_ms)
 
         for cb in self.listeners:
@@ -339,7 +343,7 @@ class HapticAlertController:
         sample_rate: int = 16000,
         danger_cues_ms: Optional[List[int]] = None
     ) -> bool:
-        """Stream 16-bit audio to ESP32 headset speakers via I2S, pulsing haptics at danger cues."""
+        """Stream audio. The bundled firmware ignores optional cue timestamps."""
         with self._serial_lock:
             if not self.serial_conn:
                 try:
@@ -356,7 +360,7 @@ class HapticAlertController:
                 # Scale float to safe int16 headroom for MAX98357A speaker amp (prevents speaker clipping)
                 if mono.dtype != np.int16:
                     peak = np.max(np.abs(mono)) + 1e-9
-                    scaled = (mono / peak * 18000.0).astype(np.int16)
+                    scaled = (mono / max(1.0, peak) * 18000.0).astype(np.int16)
                 else:
                     scaled = mono
 
